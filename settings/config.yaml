@@ -1,0 +1,26 @@
+# file path or directory
+fp_input: "input/CCCと収益性.xlsx"
+input_data: "input/CCC_集計結果.xlsx"
+use_cols: ['企業名', '売上高', '営業利益', '売上原価', '当期純利益',
+           '総資産（期中平均）', '自己資本（期中平均）',
+           '売上債権回転期間', '棚卸資産回転期間', '支払債務回転期間',
+           'CCC',
+           # 'ROE', 'ROA'
+           ]
+sheet_name: "2024年度"
+output_dir: "/output"
+cluster_viz_png: "cluster_visualization.png"
+desc_stats_csv: "要約統計量.csv"
+desc_stats_2024_csv: "要約統計量_2024年度.csv"
+fp_ccc_corr: "/CCC_各指標との相関係数.txt"
+fp_ccc_corr_2024: "/CCC_各指標との相関係数_2024年度.txt"
+ccc_roa_png: "ccc_roa_2020_2024.png"
+ccc_roe_png: "ccc_roe_2020_2024.png"
+ccc_roa_2024_png: "ccc_roa_2024.png"
+ccc_roe_2024_png: "ccc_roe_2024.png"
+fp_corr_compare_2024: "correlation_comparison_2024.csv"
+fp_ccc_roa_compare_2024: "ccc_roa_comparison_2024.png"
+fp_ccc_roe_compare_2024: "ccc_roe_comparison_2024.png"
+ccc_roa_results_txt : "回帰分析結果_サマリー.txt"
+ccc_roa_results_cluster.txt: "回帰分析結果_サマリー_クラスター標準誤差.txt"
+ccc_roa_results_xlsx: "回帰分析結果_係数表.xlsx"
