@@ -205,16 +205,18 @@ def main(show_plots: bool = True) -> None:
         ("ROA", "ccc_roa_2024_png"),
         ("ROE", "ccc_roe_2024_png"),
     ):
-        plt.figure(figsize=(6, 4))
+        fig, ax = plt.subplots(figsize=(6, 4))
         sns.regplot(
             x=df_2024.get_column("CCC").to_numpy(),
             y=df_2024.get_column(column).to_numpy(),
             scatter_kws={"alpha": 0.7},
             line_kws={"color": "red"},
+            ax=ax,
         )
-        plt.savefig(
-            output_dir / config[filename_key], dpi=300, bbox_inches="tight"
-        )
+        ax.set_xlabel("CCC（日）")
+        ax.set_ylabel(f"{column}（%）")
+        ax.set_title(f"CCCと{column}の関係（2024年度）")
+        fig.savefig(output_dir / config[filename_key], dpi=300, bbox_inches="tight")
         logger.info(
             "%sの2024年度回帰図を出力しました: %s",
             column,
@@ -223,7 +225,7 @@ def main(show_plots: bool = True) -> None:
         if show_plots:
             plt.show()
         else:
-            plt.close()
+            plt.close(fig)
 
     ccc_threshold = df_2024.get_column("CCC").quantile(
         0.99, interpolation="linear"
@@ -273,31 +275,31 @@ def main(show_plots: bool = True) -> None:
         ("ROA", "fp_ccc_roa_compare_2024", (-25, 30), np.arange(-20, 26, 5)),
         ("ROE", "fp_ccc_roe_compare_2024", (-50, 50), np.arange(-60, 51, 20)),
     ):
-        print("外れ値あり")
-        plt.figure(figsize=(6, 4))
-        sns.regplot(
-            x=df_2024.get_column("CCC").to_numpy(),
-            y=df_2024.get_column(column).to_numpy(),
-            scatter_kws={"alpha": 0.7},
-            line_kws={"color": "red"},
-        )
-        print("外れ値除去後")
-        plt.figure(figsize=(6, 4))
-        sns.regplot(
-            x=df_without.get_column("CCC").to_numpy(),
-            y=df_without.get_column(column).to_numpy(),
-            scatter_kws={"alpha": 0.7},
-            line_kws={"color": "red"},
-        )
-        plt.ylim(*ylim)
-        plt.yticks(yticks)
-        plt.savefig(
-            output_dir / config[filename_key], dpi=300, bbox_inches="tight"
-        )
+        fig, axes = plt.subplots(1, 2, figsize=(12, 4), sharey=True)
+        for ax, frame, title in (
+            (axes[0], df_with, "外れ値あり"),
+            (axes[1], df_without, "外れ値除外"),
+        ):
+            sns.regplot(
+                x=frame.get_column("CCC").to_numpy(),
+                y=frame.get_column(column).to_numpy(),
+                scatter_kws={"alpha": 0.7},
+                line_kws={"color": "red"},
+                ax=ax,
+            )
+            ax.set_title(f"{column}（2024年度・{title}）")
+            ax.set_xlabel("CCC（日）")
+            ax.set_ylabel(f"{column}（%）")
+            ax.set_ylim(*ylim)
+            ax.set_yticks(yticks)
+        fig.tight_layout()
+        comparison_path = output_dir / config[filename_key]
+        fig.savefig(comparison_path, dpi=300, bbox_inches="tight")
+        logger.info("%sの外れ値比較図を出力しました: %s", column, comparison_path)
         if show_plots:
             plt.show()
         else:
-            plt.close("all")
+            plt.close(fig)
     display(df_without)
 
     excluded_company = "SREホールディングス株式会社"

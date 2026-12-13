@@ -10,6 +10,32 @@ import statsmodels.api as sm
 import yaml
 
 
+def prepare_regression_data(frame: pl.DataFrame) -> pl.DataFrame:
+    df = frame.sort(["企業名", "年度"]).with_columns(
+        pl.col("年度").diff().over("企業名").alias("Δ年度"),
+        pl.col("総資産").log(),
+        pl.col("売上高").log(),
+        (pl.col("ROA") * 100).alias("ROA"),
+    )
+    df = df.with_columns(
+        pl.col("CCC").diff().over("企業名").alias("ΔCCC"),
+        pl.col("総資産").diff().over("企業名").alias("Δ総資産"),
+        pl.col("売上高").diff().over("企業名").alias("Δ売上高"),
+        pl.col("ROA").diff().over("企業名").alias("ΔROA"),
+    )
+
+    required_columns = ["ΔCCC", "Δ売上高", "Δ総資産", "ΔROA"]
+    valid_rows = (pl.col("Δ年度") == 1) & pl.all_horizontal(
+        [pl.col(column).is_finite().fill_null(False) for column in required_columns]
+    )
+    return df.filter(valid_rows).with_columns(
+        pl.col("ΔROA").alias("d_roa"),
+        pl.col("Δ売上高").alias("d_sales"),
+        pl.col("Δ総資産").alias("d_asset"),
+        pl.col("ΔCCC").alias("d_ccc"),
+    )
+
+
 def main() -> None:
     warnings.filterwarnings("ignore", category=UserWarning, module="openpyxl")
 
@@ -29,34 +55,11 @@ def main() -> None:
     print("欠損値の確認:")
     print(df.null_count())
 
-    df = df.sort(["企業名", "年度"]).with_columns(
-        pl.col("総資産").log(),
-        pl.col("売上高").log(),
-        (pl.col("ROA") * 100).alias("ROA"),
-    )
-    df = df.with_columns(
-        pl.col("CCC").diff().over("企業名").alias("ΔCCC"),
-        pl.col("総資産").diff().over("企業名").alias("Δ総資産"),
-        pl.col("売上高").diff().over("企業名").alias("Δ売上高"),
-        pl.col("ROA").diff().over("企業名").alias("ΔROA"),
-    )
-
     required_columns = ["ΔCCC", "Δ売上高", "Δ総資産", "ΔROA"]
-    valid_rows = pl.all_horizontal(
-        [
-            pl.col(column).is_not_null() & pl.col(column).is_not_nan()
-            for column in required_columns
-        ]
-    )
-    df_reg = df.filter(valid_rows).with_columns(
-        pl.col("ΔROA").alias("d_roa"),
-        pl.col("Δ売上高").alias("d_sales"),
-        pl.col("Δ総資産").alias("d_asset"),
-        pl.col("ΔCCC").alias("d_ccc"),
-    )
+    df_reg = prepare_regression_data(df)
 
     print("回帰分析用データ:")
-    print(df_reg.select(["企業名", "年度", *required_columns]).head())
+    print(df_reg.select(["企業名", "年度", "Δ年度", *required_columns]).head())
     print(df_reg.select(required_columns).describe())
 
     parameter_names = ["const", "d_sales", "d_asset", "d_ccc"]
