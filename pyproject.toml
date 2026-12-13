@@ -1,0 +1,23 @@
+[project]
+name = "japan-aitech-ccc-analysis"
+version = "0.1.0"
+description = "Financial analysis of Japanese AI companies using cash conversion cycles"
+requires-python = ">=3.15.2"
+dependencies = [
+    "ipykernel",
+    "ipython",
+    "japanize-matplotlib",
+    "matplotlib",
+    "numpy",
+    "openpyxl",
+    "polars",
+    "PyYAML",
+    "scikit-learn",
+    "scipy",
+    "seaborn",
+    "setuptools>=84.2.1",
+    "statsmodels",
+]
+
+[tool.uv]
+package = false

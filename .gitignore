@@ -6,11 +6,18 @@
 # Exclude macOS system files
 .DS_Store
 
+# Python environments, bytecode, and tool caches
+.venv/
+.ruff_cache/
 __pycache__/
 **/__pycache__/
+*.py[cod]
 
 # file
 *.xlsx
 *.csv
 *.txt
 *.png
+
+# Runtime logs
+/logs/
