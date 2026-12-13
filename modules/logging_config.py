@@ -3,6 +3,18 @@ from pathlib import Path
 
 
 def configure_logging(project_root: Path) -> logging.Logger:
+    """ファイルとコンソールに出力するロガーを設定する。
+
+    Parameters
+    ----------
+    project_root : pathlib.Path
+        `logs/analysis.log`を作成するプロジェクトルート。
+
+    Returns
+    -------
+    logging.Logger
+        `ccc`名前空間のロガー。
+    """
     log_dir = project_root / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
     log_path = log_dir / "analysis.log"

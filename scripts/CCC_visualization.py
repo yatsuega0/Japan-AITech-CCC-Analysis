@@ -21,6 +21,18 @@ from modules.plot import plot_industry_box_with_points
 
 
 def main(show_plots: bool = True) -> None:
+    """設定に従ってCCC構成要素の分布図とCCCヒストグラムを作成する。
+
+    Parameters
+    ----------
+    show_plots : bool, default=True
+        Trueの場合は作成した図を表示する。Falseの場合は保存のみ行う。
+
+    Returns
+    -------
+    None
+        値は返さない。画像と実行ログを出力する。
+    """
     warnings.filterwarnings("ignore", category=UserWarning, module="openpyxl")
     logger = configure_logging(project_root)
 

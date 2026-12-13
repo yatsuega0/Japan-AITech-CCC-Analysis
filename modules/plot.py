@@ -18,7 +18,7 @@ def plot_industry_box_with_points(df,
     箱ひげ図の中央値はオレンジ線、平均値は緑色の上向き三角（▲）として表示されます。
     また、各データ点をランダムに横方向へジッター（ばらつき）を加えて重ね描画し、
     データの分布を直感的に把握できるようにします。
-    生成したグラフは画面に表示されると同時に、カレントディレクトリ直下に PNG 形式で保存されます。
+    生成したグラフは`output_dir`にPNG形式で保存され、`show`がTrueの場合は画面にも表示されます。
 
     Parameters
     ----------
@@ -29,9 +29,12 @@ def plot_industry_box_with_points(df,
     cols : str
         箱ひげ図に使用する数値列名。
 
+    output_dir : str or pathlib.Path
+        PNG画像の保存先ディレクトリ。
+
     title : str
         グラフタイトルおよび出力ファイル名のベースとなる文字列。
-        出力ファイル名は `"./{title}_企業別{cols}分布.png"` となります。
+        出力ファイル名は`output_dir`内の`{title}_企業別{cols}分布.png`です。
 
     point_size : int, optional, default=30
         各データ点（企業データ）を散布図として描画する際のマーカーサイズ。
@@ -50,7 +53,7 @@ def plot_industry_box_with_points(df,
 
     Notes
     -----
-    - 出力ファイルはカレントディレクトリ (`./`) に保存されます。
+    - 出力ファイルは`output_dir`に保存されます。
     - ファイル名は `"{title}_企業別{cols}分布.png"` です。
     - 平均値（mean）は緑色の上向き三角、中央値（median）はオレンジの横線で表示されます。
 
@@ -138,22 +141,7 @@ def scatter_with_year_color(
     年度ごとに色分けした散布図と、全サンプルを対象とした回帰直線（regplot）を
     1枚の図として描画するユーティリティ関数。
 
-    主な用途
-    --------
-    ・CCC と ROA / ROE / 規模指標の関係を、年度ごとの分布と
-      「5年分まとめた線形トレンド（回帰線）」の両方で可視化したい場合。
-    ・年度ダミーを入れた回帰をやらずに、ざっくりと「全期間の傾き」と
-      「年度ごとのばらつき」を一枚で確認したい場合。
-
-    前提条件
-    --------
-    ・`df` に次の列が存在していること:
-        - "年度" : int または str（色分けのカテゴリ軸）
-        - `x_col` : 数値（横軸）
-        - `y_col` : 数値（縦軸）
-    ・`x_col`, `y_col` は欠損がある場合、事前に除去・補完しておくことが望ましい。
-
-    パラメータ
+    Parameters
     ----------
     df : polars.DataFrame
         プロット対象のデータフレーム。
@@ -162,7 +150,7 @@ def scatter_with_year_color(
         横軸に使用する列名（例: "CCC"）。
     y_col : str
         縦軸に使用する列名（例: "ROA", "ROE", "総資産", "売上高" 等）。
-    title : str, optional
+    title : str or None, default=None
         図のタイトル。None の場合は自動で `"{x_col} vs {y_col}"` を設定。
     figsize : tuple of float, default (6, 4)
         matplotlib の `plt.figure(figsize=...)` に渡す図のサイズ。
@@ -172,26 +160,11 @@ def scatter_with_year_color(
         年度ごとの色分けに使うカラーパレット名。
         seaborn の `color_palette` に渡される。
 
-    動作仕様
-    --------
-    1. `年度` のユニーク値ごとにループし、年度ごとに異なる色で散布図を描画する。
-    2. その上から、`sns.regplot` を `scatter=False` で呼び出し、
-       全サンプル（全年度）を対象とする単回帰直線のみを黒色で描画する。
-    3. 凡例ラベルには年度を用い、legend のタイトルは "年度" とする。
-    4. x軸・y軸ラベルには `x_col`, `y_col` をそのまま用いる。
-    5. `plt.show()` まで実行するため、戻り値は None（図を描くだけ）。
-
-    戻り値
+    Returns
     ------
     None
-        図の描画のみを行い、値は返さない。
+        図を作成する。表示や保存は呼び出し側で行う。
 
-    注意点
-    ------
-    ・年度ごとの傾き（年度別に回帰直線を引く）を見たい場合は、
-      本関数ではなく、年度ごとに `sns.regplot` を個別に呼び出す必要がある。
-    ・外れ値の影響が大きい場合、回帰直線の傾きが歪むため、
-      外れ値除外版のデータフレームを別途作成し、本関数に渡すことを推奨。
     """
     # 図の準備
     plt.figure(figsize=figsize)

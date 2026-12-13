@@ -14,6 +14,13 @@ from sklearn.preprocessing import StandardScaler
 
 
 def main() -> None:
+    """CCCと構成要素を標準化してK-meansで分類し、PCA図を出力する。
+
+    Returns
+    -------
+    None
+        値は返さない。クラスタ件数と可視化画像を出力する。
+    """
     warnings.filterwarnings("ignore", category=UserWarning, module="openpyxl")
 
     project_root = Path(__file__).resolve().parents[1]

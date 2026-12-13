@@ -24,7 +24,20 @@ from modules.logging_config import configure_logging
 
 
 def describe(frame: pl.DataFrame, columns: list[str]) -> pl.DataFrame:
-    """Pandas describe と同じ統計量をPolarsで算出する。"""
+    """指定した数値列の記述統計量をPolarsで算出する。
+
+    Parameters
+    ----------
+    frame : polars.DataFrame
+        統計量を算出するデータ。
+    columns : list of str
+        集計する数値列名。
+
+    Returns
+    -------
+    polars.DataFrame
+        count、mean、標準偏差、最小値、四分位数、最大値を列別にまとめた表。
+    """
     statistics = ["count", "mean", "std", "min", "25%", "50%", "75%", "max"]
     expressions = []
     for column in columns:
@@ -60,7 +73,24 @@ def describe(frame: pl.DataFrame, columns: list[str]) -> pl.DataFrame:
 def plot_year_scatter(
     frame: pl.DataFrame, x_column: str, y_column: str, title: str
 ) -> None:
-    """Polarsの列データを使い、年度別散布図と全体の回帰直線を描画する。"""
+    """年度別散布図に全期間の回帰直線を重ねて描画する。
+
+    Parameters
+    ----------
+    frame : polars.DataFrame
+        「年度」、x列、y列を含むデータ。
+    x_column : str
+        x軸に使う数値列名。
+    y_column : str
+        y軸に使う数値列名。
+    title : str
+        図のタイトル。
+
+    Returns
+    -------
+    None
+        値は返さない。作成した図は呼び出し側で保存・表示する。
+    """
     plt.figure(figsize=(6, 4))
     years = sorted(frame.get_column("年度").unique().to_list())
     palette = sns.color_palette("tab10", len(years))
@@ -89,7 +119,20 @@ def plot_year_scatter(
 
 
 def save_excel_sheets(path: Path, sheets: dict[str, pl.DataFrame]) -> None:
-    """Polarsの表を複数シートのExcelブックに書き出す。"""
+    """Polarsの表を複数シートのExcelブックに書き出す。
+
+    Parameters
+    ----------
+    path : pathlib.Path
+        保存するExcelファイルのパス。
+    sheets : dict of {str: polars.DataFrame}
+        シート名と書き出すデータフレームの対応。
+
+    Returns
+    -------
+    None
+        値は返さない。指定したパスにブックを保存する。
+    """
     workbook = Workbook()
     workbook.remove(workbook.active)
     for sheet_name, frame in sheets.items():
@@ -101,6 +144,18 @@ def save_excel_sheets(path: Path, sheets: dict[str, pl.DataFrame]) -> None:
 
 
 def main(show_plots: bool = True) -> None:
+    """CCCと収益指標の統計・相関・回帰分析を実行する。
+
+    Parameters
+    ----------
+    show_plots : bool, default=True
+        Trueの場合は分析図を表示する。Falseの場合は保存のみ行う。
+
+    Returns
+    -------
+    None
+        値は返さない。表・図・回帰結果・実行ログを出力する。
+    """
     warnings.filterwarnings("ignore", category=UserWarning, module="openpyxl")
     logger = configure_logging(project_root)
 

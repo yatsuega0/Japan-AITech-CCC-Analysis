@@ -11,6 +11,21 @@ import yaml
 
 
 def prepare_regression_data(frame: pl.DataFrame) -> pl.DataFrame:
+    """企業別の連続年度差分を作り、回帰に使える有限値の行を返す。
+
+    売上高と総資産を対数変換し、ROAをパーセントに変換してから前年差を計算する。
+    年度差が1年でない行と、差分にnull、NaN、無限大を含む行は除外する。
+
+    Parameters
+    ----------
+    frame : polars.DataFrame
+        「企業名」「年度」「CCC」「総資産」「売上高」「ROA」を含む元データ。
+
+    Returns
+    -------
+    polars.DataFrame
+        連続年度の有限な差分と、回帰用の目的変数・説明変数列を含むデータ。
+    """
     df = frame.sort(["企業名", "年度"]).with_columns(
         pl.col("年度").diff().over("企業名").alias("Δ年度"),
         pl.col("総資産").log(),
@@ -37,6 +52,13 @@ def prepare_regression_data(frame: pl.DataFrame) -> pl.DataFrame:
 
 
 def main() -> None:
+    """前年差データを用いてROAの重回帰分析を実行し、結果を表示する。
+
+    Returns
+    -------
+    None
+        値は返さない。回帰統計量と係数の解釈を標準出力に表示する。
+    """
     warnings.filterwarnings("ignore", category=UserWarning, module="openpyxl")
 
     project_root = Path(__file__).resolve().parents[1]

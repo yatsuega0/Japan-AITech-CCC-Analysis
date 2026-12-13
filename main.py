@@ -8,6 +8,13 @@ from scripts.CCC_visualization import main as run_visualization
 
 
 def main() -> None:
+    """可視化と相関分析を順に実行し、処理状況をログに記録する。
+
+    Returns
+    -------
+    None
+        値は返さない。各分析で発生した例外はログに記録した後、再送出する。
+    """
     project_root = Path(__file__).resolve().parent
     logger = configure_logging(project_root)
     logger.info("分析処理を開始します")
