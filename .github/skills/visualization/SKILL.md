@@ -133,7 +133,12 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import japanize_matplotlib  # noqa: F401  # 日本語フォント有効化
 
-sns.set_theme(style="whitegrid", palette="muted", font_scale=1.2)
+sns.set_theme(
+    style="whitegrid",
+    palette="muted",
+    font="IPAexGothic",
+    font_scale=1.2,
+)
 
 Path("outputs/figures").mkdir(parents=True, exist_ok=True)
 

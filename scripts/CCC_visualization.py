@@ -20,7 +20,7 @@ from modules.logging_config import configure_logging
 from modules.plot import plot_industry_box_with_points
 
 
-def main() -> None:
+def main(show_plots: bool = True) -> None:
     warnings.filterwarnings("ignore", category=UserWarning, module="openpyxl")
     logger = configure_logging(project_root)
 
@@ -68,6 +68,7 @@ def main() -> None:
             cols=column,
             output_dir=str(output_dir),
             title="日本AI企業",
+            show=show_plots,
         )
         logger.info(
             "分布図を出力しました: %s",
@@ -103,7 +104,10 @@ def main() -> None:
         len(ccc),
     )
     print(f"画像を保存しました: {output_path}")
-    plt.show(block=True)
+    if show_plots:
+        plt.show(block=True)
+    else:
+        plt.close(fig)
 
 
 if __name__ == "__main__":

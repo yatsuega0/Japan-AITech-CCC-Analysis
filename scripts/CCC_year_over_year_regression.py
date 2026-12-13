@@ -86,7 +86,11 @@ def main() -> None:
     print(f"- CCCの係数: {ccc_coef:.6f}")
     print(f"- p値: {ccc_pval:.4f}")
     print(f"- {significance} (α=0.05)")
-    print(f"\n解釈: CCCが1日増加すると、ROAは約{ccc_coef:.4f}%変化します。")
+    print(
+        "\n解釈: 売上高と総資産の前年差を一定としたとき、"
+        f"CCCの前年差が1日増加すると、ROAの前年差は約{ccc_coef:.4f}"
+        "パーセントポイント変化します。"
+    )
 
     if ccc_coef < 0 and ccc_pval < 0.05:
         print(

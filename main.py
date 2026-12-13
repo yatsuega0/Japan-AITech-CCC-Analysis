@@ -18,7 +18,7 @@ def main() -> None:
     ):
         logger.info("%sを開始します", analysis_name)
         try:
-            analysis()
+            analysis(show_plots=False)
         except Exception:
             logger.exception("%sでエラーが発生しました", analysis_name)
             raise

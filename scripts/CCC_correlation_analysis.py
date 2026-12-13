@@ -100,7 +100,7 @@ def save_excel_sheets(path: Path, sheets: dict[str, pl.DataFrame]) -> None:
     workbook.save(path)
 
 
-def main() -> None:
+def main(show_plots: bool = True) -> None:
     warnings.filterwarnings("ignore", category=UserWarning, module="openpyxl")
     logger = configure_logging(project_root)
 
@@ -188,12 +188,18 @@ def main() -> None:
     plot_year_scatter(df, "CCC", "ROA", "CCC vs ROA（2020〜2024）")
     plt.savefig(output_dir / config["ccc_roa_png"], dpi=300, bbox_inches="tight")
     logger.info("ROAの年度別散布図を出力しました: %s", output_dir / config["ccc_roa_png"])
-    plt.show()
+    if show_plots:
+        plt.show()
+    else:
+        plt.close()
 
     plot_year_scatter(df, "CCC", "ROE", "CCC vs ROE（2020〜2024）")
     plt.savefig(output_dir / config["ccc_roe_png"], dpi=300, bbox_inches="tight")
     logger.info("ROEの年度別散布図を出力しました: %s", output_dir / config["ccc_roe_png"])
-    plt.show()
+    if show_plots:
+        plt.show()
+    else:
+        plt.close()
 
     for column, filename_key in (
         ("ROA", "ccc_roa_2024_png"),
@@ -214,9 +220,14 @@ def main() -> None:
             column,
             output_dir / config[filename_key],
         )
-        plt.show()
+        if show_plots:
+            plt.show()
+        else:
+            plt.close()
 
-    ccc_threshold = df_2024.get_column("CCC").quantile(0.99)
+    ccc_threshold = df_2024.get_column("CCC").quantile(
+        0.99, interpolation="linear"
+    )
     outliers = df_2024.filter(pl.col("CCC") > ccc_threshold)
     print("外れ値候補（分位数ベース）:")
     print(outliers.select(["企業名", "年度", "CCC"]))
@@ -254,7 +265,9 @@ def main() -> None:
     ).select(["区分", "指標", *columns])
     print("\n【外れ値あり/なし 相関比較】")
     display(corr_compare)
-    corr_compare.write_csv(output_dir / config["fp_corr_compare_2024"])
+    corr_compare.write_csv(
+        output_dir / config["fp_corr_compare_2024"], include_bom=True
+    )
 
     for column, filename_key, ylim, yticks in (
         ("ROA", "fp_ccc_roa_compare_2024", (-25, 30), np.arange(-20, 26, 5)),
@@ -281,7 +294,10 @@ def main() -> None:
         plt.savefig(
             output_dir / config[filename_key], dpi=300, bbox_inches="tight"
         )
-        plt.show()
+        if show_plots:
+            plt.show()
+        else:
+            plt.close("all")
     display(df_without)
 
     excluded_company = "SREホールディングス株式会社"

@@ -10,7 +10,8 @@ def plot_industry_box_with_points(df,
                                   output_dir,
                                   title,
                                   point_size=30,
-                                  jitter_width=0.08):
+                                  jitter_width=0.08,
+                                  show=True):
     """
     単一カテゴリの箱ひげ図に各企業のデータ点を重ね、中央値・平均値を可視化する関数。
 
@@ -38,6 +39,9 @@ def plot_industry_box_with_points(df,
     jitter_width : float, optional, default=0.08
         各データ点の横方向ジッター（ばらつき）の幅。
         値を大きくするとデータ点が水平方向により広がります。
+
+    show : bool, optional, default=True
+        True の場合は図を表示し、False の場合は表示せずに閉じます。
 
     Returns
     -------
@@ -115,7 +119,10 @@ def plot_industry_box_with_points(df,
     plt.savefig(filename, dpi=300, bbox_inches='tight')
     print(f"画像を保存しました: {filename}")
 
-    plt.show()
+    if show:
+        plt.show()
+    else:
+        plt.close(fig)
 
 
 def scatter_with_year_color(
@@ -214,9 +221,9 @@ def scatter_with_year_color(
     )
 
     # ラベル・タイトルなど
-    # if title is None:
-    #     title = f"{x_col} vs {y_col}"
-    # plt.title(title)
+    if title is None:
+        title = f"{x_col} vs {y_col}"
+    plt.title(title)
     plt.xlabel(x_col)
     plt.ylabel(y_col)
     plt.legend(title="年度")
